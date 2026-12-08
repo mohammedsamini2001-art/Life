@@ -1,8 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/touch_controls.gd" id="2_touch"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialogue_panel.tscn" id="3_dialogue"]
+[ext_resource type="PackedScene" path="res://scenes/ui/mission_hud.tscn" id="4_mission_hud"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape_player"]
 radius = 0.4
@@ -68,5 +69,7 @@ theme_override_font_sizes/font_size = 20
 text = "TALK"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="MissionHUD" parent="TouchControlsLayer" instance=ExtResource("4_mission_hud")]
 
 [node name="DialogueUI" parent="." instance=ExtResource("3_dialogue")]

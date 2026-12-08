@@ -1,0 +1,41 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/mission_hud.gd" id="1_hud"]
+
+[node name="MissionHUD" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("1_hud")
+
+[node name="MissionPanel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(284, 134)
+offset_left = 16.0
+offset_top = 16.0
+offset_right = 300.0
+offset_bottom = 150.0
+mouse_filter = 2
+
+[node name="Content" type="VBoxContainer" parent="MissionPanel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="MissionPanel/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "HW-001 — A New Beginning"
+
+[node name="StatusLabel" type="Label" parent="MissionPanel/Content"]
+layout_mode = 2
+text = "STATUS: NOT STARTED"
+
+[node name="ObjectiveLabel" type="Label" parent="MissionPanel/Content"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+autowrap_mode = 2
+text = "Objective: Meet the local resident"
+
+[node name="RewardLabel" type="Label" parent="MissionPanel/Content"]
+layout_mode = 2
+text = "Reward points: 0"
