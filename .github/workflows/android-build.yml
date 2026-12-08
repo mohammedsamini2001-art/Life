@@ -1,0 +1,50 @@
+name: HIKMAH WORLDS - Android Build
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android-debug:
+    name: Build Android Debug APK
+    runs-on: ubuntu-24.04
+
+    container:
+      image: barichello/godot-ci:4.7.2@sha256:cdcca31e9194fd59a68a63f4b1b9c3981716819c520cd6f7966c5d72ca7246bd
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify build environment
+        run: |
+          godot --version
+          test -d /root/.local/share/godot/export_templates/4.7.2.stable
+          test -f /root/debug.keystore
+          echo "Build environment verified"
+
+      - name: Import project resources
+        run: |
+          godot --headless --verbose --editor --quit
+
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build/android
+          godot --headless --verbose --export-debug "Android" build/android/HikmahWorlds.apk
+          test -s build/android/HikmahWorlds.apk
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: hikmah-worlds-android-debug
+          path: build/android/HikmahWorlds.apk
+          if-no-files-found: error
+          retention-days: 7
