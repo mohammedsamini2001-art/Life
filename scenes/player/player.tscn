@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/player/player_controller.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/touch_controls.gd" id="2_touch"]
@@ -11,6 +11,9 @@ height = 1.8
 radius = 0.4
 height = 1.8
 
+[sub_resource type="SphereShape3D" id="SphereShape_interaction"]
+radius = 3.5
+
 [node name="MohammedSamini" type="CharacterBody3D"]
 script = ExtResource("1_player")
 
@@ -21,6 +24,14 @@ shape = SubResource("CapsuleShape_player")
 [node name="Visual" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.9, 0)
 mesh = SubResource("CapsuleMesh_player")
+
+[node name="InteractionDetector" type="Area3D" parent="."]
+position = Vector3(0, 0.9, 0)
+collision_layer = 0
+collision_mask = 1
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionDetector"]
+shape = SubResource("SphereShape_interaction")
 
 [node name="CameraPivot" type="Node3D" parent="."]
 position = Vector3(0, 1.5, 0)
@@ -39,3 +50,20 @@ layer = 10
 anchors_preset = 15
 mouse_filter = 0
 script = ExtResource("2_touch")
+
+[node name="InteractionPrompt" type="Label" parent="TouchControlsLayer"]
+visible = false
+anchors_preset = 10
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -145.0
+offset_top = 24.0
+offset_right = 145.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 20
+text = "TALK"
+horizontal_alignment = 1
+vertical_alignment = 1

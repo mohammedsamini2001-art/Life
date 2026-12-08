@@ -13,12 +13,19 @@ var is_running := false
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var touch_controls: Control = $TouchControlsLayer/TouchControls
+@onready var interaction_area: Area3D = $InteractionDetector
+@onready var interaction_prompt: Label = $TouchControlsLayer/InteractionPrompt
+
+var current_target: Area3D
 
 func _ready() -> void:
     touch_controls.connect("movement_changed", _on_movement_changed)
     touch_controls.connect("camera_dragged", _on_camera_dragged)
     touch_controls.connect("run_changed", _on_run_changed)
     touch_controls.connect("interact_pressed", _on_interact_pressed)
+    interaction_area.area_entered.connect(_on_interaction_area_entered)
+    interaction_area.area_exited.connect(_on_interaction_area_exited)
+    call_deferred("_refresh_interaction_target")
 
 func _physics_process(delta: float) -> void:
     var keyboard_input := Input.get_vector(
@@ -63,6 +70,7 @@ func _physics_process(delta: float) -> void:
         velocity.y = 0.0
 
     move_and_slide()
+    _refresh_interaction_target()
 
 func _on_movement_changed(direction: Vector2) -> void:
     touch_movement = direction
@@ -79,5 +87,43 @@ func _on_camera_dragged(relative_motion: Vector2) -> void:
 func _on_run_changed(active: bool) -> void:
     is_running = active
 
+func _on_interaction_area_entered(area: Area3D) -> void:
+    if area.is_in_group("interactable"):
+        _refresh_interaction_target()
+
+func _on_interaction_area_exited(area: Area3D) -> void:
+    if area.is_in_group("interactable"):
+        _refresh_interaction_target()
+
+func _refresh_interaction_target() -> void:
+    var nearest_target: Area3D = null
+    var nearest_distance := INF
+
+    for area in interaction_area.get_overlapping_areas():
+        if not area.is_in_group("interactable"):
+            continue
+
+        var distance := global_position.distance_squared_to(area.global_position)
+        if distance < nearest_distance:
+            nearest_distance = distance
+            nearest_target = area
+
+    current_target = nearest_target
+
+    if is_instance_valid(current_target):
+        var target_name: String
+
+        if current_target.get("npc_name") != null:
+            target_name = str(current_target.get("npc_name"))
+        else:
+            target_name = current_target.get_parent().name
+
+        interaction_prompt.text = "TALK — " + target_name
+        interaction_prompt.visible = true
+    else:
+        interaction_prompt.visible = false
+
 func _on_interact_pressed() -> void:
     interaction_requested.emit()
+    if is_instance_valid(current_target) and current_target.has_method("interact"):
+        current_target.interact(self)
