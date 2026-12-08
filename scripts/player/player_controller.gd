@@ -26,6 +26,7 @@ func _ready() -> void:
     touch_controls.connect("run_changed", _on_run_changed)
     touch_controls.connect("interact_pressed", _on_interact_pressed)
     dialogue_ui.connect("dialogue_closed", _on_dialogue_closed)
+    dialogue_ui.connect("mission_choice_selected", _on_mission_choice_selected)
     interaction_area.area_entered.connect(_on_interaction_area_entered)
     interaction_area.area_exited.connect(_on_interaction_area_exited)
     call_deferred("_refresh_interaction_target")
@@ -168,7 +169,7 @@ func _on_interact_pressed() -> void:
         current_target.interact(self)
 
 
-func _on_dialogue_requested(message: String) -> void:
+func _on_dialogue_requested(message: String, show_choices: bool) -> void:
     var speaker := "Local Resident"
 
     if is_instance_valid(current_target):
@@ -183,7 +184,15 @@ func _on_dialogue_requested(message: String) -> void:
 
     touch_controls.call("reset_controls")
     interaction_prompt.hide()
-    dialogue_ui.call("show_dialogue", speaker, message)
+    dialogue_ui.call("show_dialogue", speaker, message, show_choices)
+
+
+func _on_mission_choice_selected(accepted: bool) -> void:
+    if not is_instance_valid(current_target):
+        return
+
+    if current_target.has_method("resolve_mission_choice"):
+        current_target.resolve_mission_choice(accepted)
 
 
 func _on_dialogue_closed() -> void:

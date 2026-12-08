@@ -35,7 +35,7 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="DialogueBox" type="PanelContainer" parent="DialoguePanel/CenterContainer"]
-custom_minimum_size = Vector2(300, 220)
+custom_minimum_size = Vector2(320, 260)
 layout_mode = 2
 size_flags_horizontal = 3
 
@@ -54,6 +54,23 @@ layout_mode = 2
 size_flags_vertical = 3
 autowrap_mode = 2
 text = "Welcome. I have something important to ask you."
+
+[node name="MissionChoices" type="HBoxContainer" parent="DialoguePanel/CenterContainer/DialogueBox/Content"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AcceptButton" type="Button" parent="DialoguePanel/CenterContainer/DialogueBox/Content/MissionChoices"]
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
+layout_mode = 2
+text = "ACCEPT"
+
+[node name="DeclineButton" type="Button" parent="DialoguePanel/CenterContainer/DialogueBox/Content/MissionChoices"]
+custom_minimum_size = Vector2(0, 48)
+size_flags_horizontal = 3
+layout_mode = 2
+text = "DECLINE"
 
 [node name="CloseButton" type="Button" parent="DialoguePanel/CenterContainer/DialogueBox/Content"]
 custom_minimum_size = Vector2(0, 48)
