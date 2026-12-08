@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+env:
+  GODOT_VERSION: 4.7.2
+
 jobs:
   android-debug:
     name: Build Android Debug APK
@@ -24,12 +27,29 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Godot Android environment
+        run: |
+          mkdir -p "$HOME/.local/share/godot/export_templates"
+          mkdir -p "$HOME/.config"
+
+          cp -a /root/.config/godot "$HOME/.config/godot"
+
+          cp -a \
+            "/root/.local/share/godot/export_templates/${GODOT_VERSION}.stable" \
+            "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+
+          test -f "$HOME/.config/godot/editor_settings-4.7.tres"
+          test -f "$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable/android_debug.apk"
+          test -f /root/debug.keystore
+
+          echo "Godot Android environment configured"
+
       - name: Verify build environment
         run: |
           godot --version
-          test -d /root/.local/share/godot/export_templates/4.7.2.stable
-          test -f /root/debug.keystore
-          echo "Build environment verified"
+          java -version
+          test -d "$ANDROID_HOME"
+          echo "Build tools verified"
 
       - name: Import project resources
         run: |
