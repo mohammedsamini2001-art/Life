@@ -94,6 +94,15 @@ func _update_joystick(position: Vector2) -> void:
 func _inside_button(position: Vector2, center: Vector2) -> bool:
     return position.distance_to(center) <= BUTTON_RADIUS * 1.5
 
+func reset_controls() -> void:
+    touch_modes.clear()
+    joystick_touch = -1
+    joystick_vector = Vector2.ZERO
+    movement_changed.emit(Vector2.ZERO)
+    run_changed.emit(false)
+    queue_redraw()
+
+
 func _draw() -> void:
     var size := get_rect().size
     var font := ThemeDB.fallback_font

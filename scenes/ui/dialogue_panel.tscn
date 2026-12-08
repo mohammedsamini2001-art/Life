@@ -1,0 +1,61 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/dialogue_panel.gd" id="1_dialogue"]
+
+[node name="DialogueUI" type="CanvasLayer"]
+layer = 20
+script = ExtResource("1_dialogue")
+
+[node name="DialoguePanel" type="Control" parent="."]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+
+[node name="Backdrop" type="ColorRect" parent="DialoguePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.02, 0.025, 0.78)
+mouse_filter = 1
+
+[node name="CenterContainer" type="CenterContainer" parent="DialoguePanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DialogueBox" type="PanelContainer" parent="DialoguePanel/CenterContainer"]
+custom_minimum_size = Vector2(300, 220)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Content" type="VBoxContainer" parent="DialoguePanel/CenterContainer/DialogueBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="SpeakerLabel" type="Label" parent="DialoguePanel/CenterContainer/DialogueBox/Content"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 23
+text = "Local Resident"
+
+[node name="DialogueLabel" type="Label" parent="DialoguePanel/CenterContainer/DialogueBox/Content"]
+custom_minimum_size = Vector2(0, 90)
+layout_mode = 2
+size_flags_vertical = 3
+autowrap_mode = 2
+text = "Welcome. I have something important to ask you."
+
+[node name="CloseButton" type="Button" parent="DialoguePanel/CenterContainer/DialogueBox/Content"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+text = "CLOSE"

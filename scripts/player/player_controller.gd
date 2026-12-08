@@ -15,19 +15,34 @@ var is_running := false
 @onready var touch_controls: Control = $TouchControlsLayer/TouchControls
 @onready var interaction_area: Area3D = $InteractionDetector
 @onready var interaction_prompt: Label = $TouchControlsLayer/InteractionPrompt
+@onready var dialogue_ui: CanvasLayer = $DialogueUI
 
 var current_target: Area3D
+var dialogue_open := false
 
 func _ready() -> void:
     touch_controls.connect("movement_changed", _on_movement_changed)
     touch_controls.connect("camera_dragged", _on_camera_dragged)
     touch_controls.connect("run_changed", _on_run_changed)
     touch_controls.connect("interact_pressed", _on_interact_pressed)
+    dialogue_ui.connect("dialogue_closed", _on_dialogue_closed)
     interaction_area.area_entered.connect(_on_interaction_area_entered)
     interaction_area.area_exited.connect(_on_interaction_area_exited)
     call_deferred("_refresh_interaction_target")
 
 func _physics_process(delta: float) -> void:
+    if dialogue_open:
+        velocity.x = 0.0
+        velocity.z = 0.0
+
+        if not is_on_floor():
+            velocity.y -= gravity * delta
+        else:
+            velocity.y = 0.0
+
+        move_and_slide()
+        return
+
     var keyboard_input := Input.get_vector(
         "ui_left",
         "ui_right",
@@ -73,9 +88,16 @@ func _physics_process(delta: float) -> void:
     _refresh_interaction_target()
 
 func _on_movement_changed(direction: Vector2) -> void:
+    if dialogue_open:
+        touch_movement = Vector2.ZERO
+        return
+
     touch_movement = direction
 
 func _on_camera_dragged(relative_motion: Vector2) -> void:
+    if dialogue_open:
+        return
+
     camera_pivot.rotation.y -= relative_motion.x * camera_sensitivity
     camera_pivot.rotation.x -= relative_motion.y * camera_sensitivity
     camera_pivot.rotation.x = clamp(
@@ -85,7 +107,7 @@ func _on_camera_dragged(relative_motion: Vector2) -> void:
     )
 
 func _on_run_changed(active: bool) -> void:
-    is_running = active
+    is_running = active and not dialogue_open
 
 func _on_interaction_area_entered(area: Area3D) -> void:
     if area.is_in_group("interactable"):
@@ -124,6 +146,46 @@ func _refresh_interaction_target() -> void:
         interaction_prompt.visible = false
 
 func _on_interact_pressed() -> void:
+    if dialogue_open:
+        return
+
     interaction_requested.emit()
-    if is_instance_valid(current_target) and current_target.has_method("interact"):
+
+    if not is_instance_valid(current_target):
+        return
+
+    if current_target.has_signal("dialogue_requested"):
+        if not current_target.is_connected(
+            "dialogue_requested",
+            _on_dialogue_requested
+        ):
+            current_target.connect(
+                "dialogue_requested",
+                _on_dialogue_requested
+            )
+
+    if current_target.has_method("interact"):
         current_target.interact(self)
+
+
+func _on_dialogue_requested(message: String) -> void:
+    var speaker := "Local Resident"
+
+    if is_instance_valid(current_target):
+        if current_target.get("npc_name") != null:
+            speaker = str(current_target.get("npc_name"))
+
+    dialogue_open = true
+    touch_movement = Vector2.ZERO
+    is_running = false
+    velocity.x = 0.0
+    velocity.z = 0.0
+
+    touch_controls.call("reset_controls")
+    interaction_prompt.hide()
+    dialogue_ui.call("show_dialogue", speaker, message)
+
+
+func _on_dialogue_closed() -> void:
+    dialogue_open = false
+    _refresh_interaction_target()
