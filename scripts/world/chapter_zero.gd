@@ -4,6 +4,7 @@ const ROAD_COLOR := Color("#343B42")
 const SIDEWALK_COLOR := Color("#A9A39A")
 const GROUND_COLOR := Color("#78866B")
 const WINDOW_COLOR := Color("#253746")
+const PLAYER_SCENE = preload("res://scenes/player/player.tscn")
 
 func _ready() -> void:
 	_create_environment()
@@ -11,8 +12,7 @@ func _ready() -> void:
 	_create_street()
 	_create_buildings()
 	_create_trees()
-	_create_spawn_marker()
-	_create_camera()
+	_create_player()
 	_create_sun()
 
 func _create_environment() -> void:
@@ -39,6 +39,16 @@ func _create_environment() -> void:
 func _create_ground() -> void:
 	_add_box("District Ground", Vector3(120, 0.3, 100),
 		Vector3(0, -0.3, 0), GROUND_COLOR)
+
+	var ground_body := StaticBody3D.new()
+	ground_body.name = "District Ground Collision"
+	var ground_collision := CollisionShape3D.new()
+	var ground_shape := BoxShape3D.new()
+	ground_shape.size = Vector3(120, 0.3, 100)
+	ground_collision.shape = ground_shape
+	ground_body.position = Vector3(0, -0.17, 0)
+	ground_body.add_child(ground_collision)
+	add_child(ground_body)
 
 func _create_street() -> void:
 	_add_box("Main Road", Vector3(110, 0.12, 12),
@@ -118,13 +128,11 @@ func _create_spawn_marker() -> void:
 		0.55, 1.8, Vector3(0, 0.9, 0),
 		Color("#D8A54B"))
 
-func _create_camera() -> void:
-	var camera := Camera3D.new()
-	camera.position = Vector3(0, 27, 38)
-	camera.look_at(Vector3(0, 0, 0), Vector3.UP)
-	camera.fov = 65
-	add_child(camera)
-	camera.current = true
+func _create_player() -> void:
+	var player := PLAYER_SCENE.instantiate() as CharacterBody3D
+	player.name = "MohammedSamini"
+	player.position = Vector3(0, -0.02, 0)
+	add_child(player)
 
 func _create_sun() -> void:
 	var sun := DirectionalLight3D.new()
