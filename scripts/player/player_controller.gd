@@ -141,7 +141,8 @@ func _refresh_interaction_target() -> void:
         else:
             target_name = current_target.get_parent().name
 
-        interaction_prompt.text = "TALK — " + target_name
+        var action_label := str(current_target.get("interaction_label"))
+        interaction_prompt.text = action_label.to_upper() + " — " + target_name
         interaction_prompt.visible = true
     else:
         interaction_prompt.visible = false

@@ -6,6 +6,7 @@ const GROUND_COLOR := Color("#78866B")
 const WINDOW_COLOR := Color("#253746")
 const PLAYER_SCENE = preload("res://scenes/player/player.tscn")
 const NPC_SCENE = preload("res://scenes/npc/first_resident.tscn")
+const DELIVERY_SCENE = preload("res://scenes/items/hw001_delivery.tscn")
 
 func _ready() -> void:
 	_create_environment()
@@ -15,6 +16,7 @@ func _ready() -> void:
 	_create_trees()
 	_create_player()
 	_create_npc()
+	_create_delivery()
 	_create_sun()
 
 func _create_environment() -> void:
@@ -141,6 +143,12 @@ func _create_npc() -> void:
 	resident.name = "FirstResident"
 	resident.position = Vector3(0, -0.02, -5)
 	add_child(resident)
+
+func _create_delivery() -> void:
+	var delivery := DELIVERY_SCENE.instantiate() as Node3D
+	delivery.name = "DeliveryPackage"
+	delivery.position = Vector3(5, 0, -12)
+	add_child(delivery)
 
 func _create_sun() -> void:
 	var sun := DirectionalLight3D.new()

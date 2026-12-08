@@ -1,0 +1,28 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/interactions/delivery_item.gd" id="1_delivery"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_package"]
+size = Vector3(0.8, 0.55, 0.65)
+
+[sub_resource type="StandardMaterial3D" id="Material_package"]
+albedo_color = Color(0.55, 0.32, 0.16, 1)
+roughness = 1.0
+
+[sub_resource type="BoxShape3D" id="BoxShape_interaction"]
+size = Vector3(1.8, 1.8, 1.8)
+
+[node name="HW001Delivery" type="Node3D"]
+
+[node name="Package" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.275, 0)
+mesh = SubResource("BoxMesh_package")
+surface_material_override/0 = SubResource("Material_package")
+
+[node name="InteractionArea" type="Area3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_delivery")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractionArea"]
+shape = SubResource("BoxShape_interaction")
